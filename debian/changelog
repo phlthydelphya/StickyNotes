@@ -1,3 +1,14 @@
+clocheos-sticky-notes (1.0.2) stonking; urgency=medium
+
+  * The package and the command are now clocheos-sticky-notes. A
+    transitional dusk-sticky-notes package moves installed systems over
+    and keeps the old command for one release.
+  * Notes, settings and the image text cache move to the new directory
+    name the first time the app starts. A login entry or global shortcuts
+    made by an earlier release are pointed at the new command.
+
+ -- phlthydelphya <phlthydelphya@users.noreply.github.com>  Thu, 17 Dec 2026 15:30:00 -0500
+
 dusk-sticky-notes (1.0.1) stonking; urgency=medium
 
   * New app ID io.github.phlthydelphya.StickyNotes. An autostart entry

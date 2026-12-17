@@ -57,7 +57,7 @@ def test_subscribes_before_calling_and_reports_once():
     req, done = start(conn)
     iface, member, path = conn.subscribed[0]
     assert (iface, member) == ("org.freedesktop.portal.Request", "Response")
-    assert path.startswith("/org/freedesktop/portal/desktop/request/1_42/dusk_sticky_")
+    assert path.startswith("/org/freedesktop/portal/desktop/request/1_42/sticky_")
     _iface, method, (parent, options) = conn.calls[0]
     assert method == "Screenshot" and parent == "" and options["interactive"] is True
     assert path.endswith("/" + options["handle_token"])

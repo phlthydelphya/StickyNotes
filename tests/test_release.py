@@ -194,30 +194,30 @@ def test_installer_preserves_working_copy(tmp_path):
     checkout.mkdir()
     for name in ('stickynotes', 'data'):
         shutil.copytree(source / name, checkout / name)
-    for name in ('install.sh', 'dusk-sticky-notes'):
+    for name in ('install.sh', 'clocheos-sticky-notes'):
         shutil.copy2(source / name, checkout / name)
     home = tmp_path / 'home'
     home.mkdir()
     env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / '.config'),
                XDG_DATA_HOME=str(home / '.local/share'), PYTHONDONTWRITEBYTECODE='1',
                GSETTINGS_BACKEND='memory')  # never touch the real GNOME shortcuts
-    notes = home / '.local/share/dusk-sticky-notes/notes.json'
+    notes = home / '.local/share/clocheos-sticky-notes/notes.json'
     notes.parent.mkdir(parents=True)
     notes.write_text('precious notes')
     def install(*args):
         return subprocess.run(['bash', str(checkout / 'install.sh'), *args], env=env,
                               capture_output=True, text=True)
     def runs():
-        return subprocess.run([str(home / '.local/bin/dusk-sticky-notes'), '--help'], env=env,
+        return subprocess.run([str(home / '.local/bin/clocheos-sticky-notes'), '--help'], env=env,
                               capture_output=True, text=True).returncode == 0
     assert install().returncode == 0
     assert runs()
     service = home / '.local/share/dbus-1/services/io.github.phlthydelphya.StickyNotes.service'
-    assert f'Exec="{home}/.local/bin/dusk-sticky-notes" --gapplication-service' in service.read_text()
+    assert f'Exec="{home}/.local/bin/clocheos-sticky-notes" --gapplication-service' in service.read_text()
     module = checkout / 'stickynotes/app.py'
     module.write_text(module.read_text() + '\n# upgraded\n')
     assert install('--autostart').returncode == 0
-    installed = home / '.local/lib/dusk-sticky-notes/stickynotes/app.py'
+    installed = home / '.local/lib/clocheos-sticky-notes/stickynotes/app.py'
     before = installed.read_bytes()
     assert b'# upgraded' in before
     assert runs()
@@ -291,3 +291,36 @@ def test_recovery_files_preserved_and_disclosed(tmp_path, monkeypatch):
     HubWindow._show_recovery_notice(hub)
     assert str(recovery) in Dialog.instances[-1].kwargs['body']
     assert recovery.read_text() == '{"version": 1, "notes": []}'
+
+
+def test_installer_replaces_an_install_under_the_old_name(tmp_path):
+    source = Path(__file__).resolve().parents[1]
+    checkout = tmp_path / 'source'
+    checkout.mkdir()
+    for name in ('stickynotes', 'data'):
+        shutil.copytree(source / name, checkout / name)
+    for name in ('install.sh', 'clocheos-sticky-notes'):
+        shutil.copy2(source / name, checkout / name)
+    home = tmp_path / 'home'
+    env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / '.config'),
+               XDG_DATA_HOME=str(home / '.local/share'), PYTHONDONTWRITEBYTECODE='1',
+               GSETTINGS_BACKEND='memory')
+    old_lib = home / '.local/lib/dusk-sticky-notes'
+    (old_lib / 'stickynotes').mkdir(parents=True)
+    old_bin = home / '.local/bin/dusk-sticky-notes'
+    old_bin.parent.mkdir(parents=True)
+    old_bin.symlink_to(old_lib / 'dusk-sticky-notes')
+    autostart = home / '.config/autostart/io.github.phlthydelphya.StickyNotes.desktop'
+    autostart.parent.mkdir(parents=True)
+    autostart.write_text(f'[Desktop Entry]\nExec={old_bin} --restore\n')
+    notes = home / '.local/share/dusk-sticky-notes/notes.json'
+    notes.parent.mkdir(parents=True)
+    notes.write_text('precious notes')
+    result = subprocess.run(['bash', str(checkout / 'install.sh')], env=env,
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert not old_lib.exists() and not os.path.lexists(old_bin)
+    entry = autostart.read_text()
+    assert 'dusk-sticky-notes' not in entry
+    assert f'{home}/.local/bin/clocheos-sticky-notes' in entry
+    assert notes.read_text() == 'precious notes'  # moved by the app, never by the installer

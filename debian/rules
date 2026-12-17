@@ -16,4 +16,4 @@ override_dh_install:
 
 # The app lives in a private directory, outside site-packages.
 override_dh_python3:
-	dh_python3 usr/share/dusk-sticky-notes
+	dh_python3 -pclocheos-sticky-notes usr/share/clocheos-sticky-notes

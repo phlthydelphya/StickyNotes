@@ -13,6 +13,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk
 
 from . import ocr
 from .capture import CANCELLED, OK, ScreenshotRequest
+from .names import NAME
 from .richtext import TAGS, RichEditor
 
 CONTENT_SAVE_DELAY_MS = 300
@@ -295,7 +296,7 @@ class NoteEditor:
             src.copy(Gio.File.new_for_path(str(self.store.image_path(name))),
                      Gio.FileCopyFlags.NONE, None, None, None)
         except GLib.Error as err:
-            print(f"dusk-sticky-notes: screenshot copy failed: {err.message}", file=sys.stderr)
+            print(f"{NAME}: screenshot copy failed: {err.message}", file=sys.stderr)
             return False
         self.rich.insert_image_at_cursor(name)
         return True

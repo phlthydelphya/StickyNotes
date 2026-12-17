@@ -15,6 +15,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from . import __version__, integration  # noqa: E402
 from .hub_window import HubWindow  # noqa: E402
+from .names import NAME  # noqa: E402
 from .note_window import NoteWindow  # noqa: E402
 from .ocr import OcrIndex  # noqa: E402
 from .palette import COLORS, build_css  # noqa: E402
@@ -100,6 +101,8 @@ class StickyApp(Adw.Application):
         self._palette_css = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_display(display, self._palette_css, priority)
         self.prefs = Preferences().load()
+        # A login entry or shortcuts that still run the old command name.
+        integration.move_from_old_name()
         styles = Adw.StyleManager.get_default()
         styles.connect("notify::dark", self._load_palette)
         styles.set_color_scheme(color_scheme(self.prefs.style))
@@ -150,7 +153,7 @@ class StickyApp(Adw.Application):
         try:
             self.search_provider.register(connection)
         except GLib.Error as err:
-            print(f"dusk-sticky-notes: search provider not exported: {err.message}", file=sys.stderr)
+            print(f"{NAME}: search provider not exported: {err.message}", file=sys.stderr)
         return True
 
     def do_dbus_unregister(self, connection, object_path):
@@ -209,7 +212,7 @@ class StickyApp(Adw.Application):
         try:
             self.prefs.save()
         except OSError as err:
-            print(f"dusk-sticky-notes: preferences not saved: {err}", file=sys.stderr)
+            print(f"{NAME}: preferences not saved: {err}", file=sys.stderr)
             return False
         return True
 
@@ -590,10 +593,10 @@ class StickyApp(Adw.Application):
         original_error = self.store.last_error
         try:
             path = self.store.save_emergency()
-            print(f"dusk-sticky-notes: normal save failed ({original_error}); recovery saved to {path}",
+            print(f"{NAME}: normal save failed ({original_error}); recovery saved to {path}",
                   file=sys.stderr)
         except OSError as err:
-            print(f"dusk-sticky-notes: save failed: {original_error}; recovery save failed: {err}",
+            print(f"{NAME}: save failed: {original_error}; recovery save failed: {err}",
                   file=sys.stderr)
             self.exit_status = 1
 

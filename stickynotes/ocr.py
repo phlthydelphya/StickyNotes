@@ -12,12 +12,14 @@ from pathlib import Path
 
 from gi.repository import Gio, GLib
 
+from .names import NAME, app_dir
+
 SCAN_DELAY_MS = 1500
 SAVE_DELAY_MS = 2000
 
 
 def default_cache_file():
-    return Path(GLib.get_user_cache_dir()) / "dusk-sticky-notes" / "image-text.json"
+    return app_dir(GLib.get_user_cache_dir()) / "image-text.json"
 
 
 def find_program():
@@ -51,7 +53,7 @@ def read_image(program, path, on_done):
     try:
         proc = launcher.spawnv([program, str(path), "stdout"])
     except GLib.Error as err:
-        print(f"dusk-sticky-notes: tesseract did not start: {err.message}", file=sys.stderr)
+        print(f"{NAME}: tesseract did not start: {err.message}", file=sys.stderr)
         return False
 
     def finished(proc, result):
@@ -105,7 +107,7 @@ class OcrIndex:
             tmp.write_text(json.dumps(self.texts, ensure_ascii=False), encoding="utf-8")
             os.replace(tmp, self.cache_file)
         except OSError as err:
-            print(f"dusk-sticky-notes: image text not cached: {err}", file=sys.stderr)
+            print(f"{NAME}: image text not cached: {err}", file=sys.stderr)
         return GLib.SOURCE_REMOVE
 
     def stop(self):

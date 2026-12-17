@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Sticky Gnotes
 Comment=Quick colored notes on your desktop
-Exec=dusk-sticky-notes
+Exec=clocheos-sticky-notes
 Icon=io.github.phlthydelphya.StickyNotes
 Terminal=false
 Type=Application
@@ -13,4 +13,4 @@ Actions=new-note;
 
 [Desktop Action new-note]
 Name=New Note
-Exec=dusk-sticky-notes --new-note
+Exec=clocheos-sticky-notes --new-note

@@ -13,6 +13,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from . import integration  # noqa: E402
+from .names import NAME, app_dir  # noqa: E402
 from .theme import LABELS, STYLES  # noqa: E402
 
 DEFAULTS = {"close_to_tray": True, "style": "system"}
@@ -21,7 +22,7 @@ CHOICES = {"style": STYLES}
 
 class Preferences:
     def __init__(self, root=None):
-        self.file = Path(root or Path(GLib.get_user_config_dir()) / "dusk-sticky-notes") / "settings.json"
+        self.file = Path(root or app_dir(GLib.get_user_config_dir())) / "settings.json"
         self.values = dict(DEFAULTS)
 
     def load(self):
@@ -101,7 +102,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
             try:
                 ok = apply(row.get_active()) is not False
             except (OSError, GLib.Error) as err:
-                print(f"dusk-sticky-notes: {error}: {err}", file=sys.stderr)
+                print(f"{NAME}: {error}: {err}", file=sys.stderr)
                 ok = False
             if ok:
                 return

@@ -91,17 +91,17 @@ def shoot(style, names):
                    XDG_DATA_HOME=f"{home}/.local/share", XDG_CACHE_HOME=f"{home}/.cache",
                    XDG_RUNTIME_DIR=tempfile.mkdtemp(dir=home), GSETTINGS_BACKEND="memory",
                    GTK_A11Y="none", NO_AT_BRIDGE="1", PYTHONDONTWRITEBYTECODE="1")
-        data = Path(env["XDG_DATA_HOME"]) / "dusk-sticky-notes"
+        data = Path(env["XDG_DATA_HOME"]) / "clocheos-sticky-notes"
         data.mkdir(parents=True)
         (data / "notes.json").write_text(json.dumps({"version": 1, "notes": NOTES}))
-        config = Path(env["XDG_CONFIG_HOME"]) / "dusk-sticky-notes"
+        config = Path(env["XDG_CONFIG_HOME"]) / "clocheos-sticky-notes"
         config.mkdir(parents=True)
         (config / "settings.json").write_text(json.dumps({"style": style}))
         os.chmod(env["XDG_RUNTIME_DIR"], 0o700)
         bus = Path(home) / "bus.conf"
         bus.write_text(BUS_CONFIG)
         app = subprocess.Popen(["dbus-run-session", f"--config-file={bus}", "--",
-                                str(ROOT / "dusk-sticky-notes")], env=env,
+                                str(ROOT / "clocheos-sticky-notes")], env=env,
                                start_new_session=True)
         try:
             time.sleep(6)

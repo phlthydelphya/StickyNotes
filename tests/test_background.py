@@ -164,13 +164,13 @@ def test_autostart_file_round_trip(tmp_path):
     out = run_isolated(tmp_path, """
         from stickynotes import integration as i
         assert not i.autostart_enabled()
-        i.set_autostart(True, "/opt/my apps/dusk-sticky-notes")
+        i.set_autostart(True, "/opt/my apps/clocheos-sticky-notes")
         print(i.autostart_file().read_text())
         i.set_autostart(False)
         assert not i.autostart_enabled()
         i.set_autostart(False)  # idempotent
     """)
-    assert 'Exec="/opt/my apps/dusk-sticky-notes" --restore' in out
+    assert 'Exec="/opt/my apps/clocheos-sticky-notes" --restore' in out
     assert "X-GNOME-Autostart-enabled=true" in out
 
 
@@ -191,6 +191,48 @@ def test_autostart_entry_from_old_app_id_is_renamed(tmp_path):
     assert "--restore" in out
 
 
+
+def test_autostart_entry_for_old_command_is_rewritten(tmp_path):
+    out = run_isolated(tmp_path, """
+        from stickynotes import integration as i
+        entry = i.autostart_file()
+        entry.parent.mkdir(parents=True)
+        entry.write_text("[Desktop Entry]\\nExec=/usr/bin/dusk-sticky-notes --restore\\n")
+        i.move_from_old_name()
+        print(entry.read_text())
+        i.move_from_old_name()  # nothing left to move
+    """)
+    assert "dusk-sticky-notes" not in out
+    assert "clocheos-sticky-notes --restore" in out
+
+
+def test_shortcuts_for_old_command_move_to_new_paths(tmp_path):
+    out = run_isolated(tmp_path, """
+        from gi.repository import Gio
+        from stickynotes import integration as i
+        if not i.shortcut_supported():
+            print("unsupported"); raise SystemExit(0)
+        media = Gio.Settings.new(i.MEDIA_KEYS)
+        other = i._KEYS + "other/"
+        media.set_strv("custom-keybindings", [other, *i.OLD_SHORTCUT_PATHS])
+        old = Gio.Settings.new_with_path(i.CUSTOM_KEY, i.OLD_SHORTCUT_PATHS[0])
+        old.set_string("command", "/usr/bin/dusk-sticky-notes --new-note")
+        old.set_string("binding", "<Control><Alt>n")
+        i.move_from_old_name()
+        new = Gio.Settings.new_with_path(i.CUSTOM_KEY, i.SHORTCUT_PATH)
+        print(sorted(media.get_strv("custom-keybindings"))
+              == sorted([other, i.SHORTCUT_PATH, i.SELECTION_PATH]))
+        print(repr(old.get_string("command")), repr(old.get_string("binding")))
+        print(new.get_string("binding"), new.get_string("command"))
+    """)
+    if out.strip() == "unsupported":
+        return
+    lines = out.strip().splitlines()
+    assert lines[0] == "True"
+    assert lines[1] == "'' ''"
+    assert lines[2].startswith("<Control><Alt>n ")
+    assert lines[2].endswith("clocheos-sticky-notes --new-note")
+
 def test_shortcut_add_remove_keeps_other_bindings(tmp_path):
     out = run_isolated(tmp_path, """
         from gi.repository import Gio
@@ -200,8 +242,8 @@ def test_shortcut_add_remove_keeps_other_bindings(tmp_path):
         media = Gio.Settings.new(i.MEDIA_KEYS)
         other = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/other/"
         media.set_strv("custom-keybindings", [other])
-        assert i.set_shortcut(True, "/home/u/.local/bin/dusk-sticky-notes")
-        assert i.set_shortcut(True, "/home/u/.local/bin/dusk-sticky-notes")  # no duplicate
+        assert i.set_shortcut(True, "/home/u/.local/bin/clocheos-sticky-notes")
+        assert i.set_shortcut(True, "/home/u/.local/bin/clocheos-sticky-notes")  # no duplicate
         custom = Gio.Settings.new_with_path(i.CUSTOM_KEY, i.SHORTCUT_PATH)
         selection = Gio.Settings.new_with_path(i.CUSTOM_KEY, i.SELECTION_PATH)
         print(media.get_strv("custom-keybindings"))
@@ -215,12 +257,12 @@ def test_shortcut_add_remove_keeps_other_bindings(tmp_path):
     if out.strip() == "unsupported":
         return
     lines = out.strip().splitlines()
-    assert lines[0].count("dusk-sticky-notes/") == 1 and "other/" in lines[0]
-    assert lines[0].count("dusk-sticky-notes-selection/") == 1
-    assert lines[1] == "<Control><Alt>n /home/u/.local/bin/dusk-sticky-notes --new-note"
-    assert lines[2] == ("<Control><Alt><Shift>n /home/u/.local/bin/dusk-sticky-notes "
+    assert lines[0].count("clocheos-sticky-notes/") == 1 and "other/" in lines[0]
+    assert lines[0].count("clocheos-sticky-notes-selection/") == 1
+    assert lines[1] == "<Control><Alt>n /home/u/.local/bin/clocheos-sticky-notes --new-note"
+    assert lines[2] == ("<Control><Alt><Shift>n /home/u/.local/bin/clocheos-sticky-notes "
                         "--new-from-selection")
-    assert "dusk-sticky-notes" not in lines[3] and "other/" in lines[3]
+    assert "clocheos-sticky-notes" not in lines[3] and "other/" in lines[3]
     assert lines[3].count("''") == 2
 
 
@@ -350,7 +392,7 @@ def test_background_portal_request_and_grant(tmp_path, monkeypatch):
     (iface, method, (parent, options)), = bus.calls
     assert (iface, method, parent) == (i.BACKGROUND, "RequestBackground", "")
     assert options["autostart"] is True
-    assert options["commandline"] == ["dusk-sticky-notes", "--restore"]
+    assert options["commandline"] == ["clocheos-sticky-notes", "--restore"]
     token = options["handle_token"]
     assert list(bus.handlers) == [f"{i.PORTAL_PATH}/request/1_42/{token}"]
     assert bus.unsubscribed == [7] and marker.exists()

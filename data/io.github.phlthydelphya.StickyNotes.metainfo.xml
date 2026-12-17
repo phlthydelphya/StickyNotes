@@ -25,7 +25,7 @@
   </description>
   <launchable type="desktop-id">io.github.phlthydelphya.StickyNotes.desktop</launchable>
   <provides>
-    <binary>dusk-sticky-notes</binary>
+    <binary>clocheos-sticky-notes</binary>
     <dbus type="user">io.github.phlthydelphya.StickyNotes</dbus>
   </provides>
   <screenshots>
@@ -58,6 +58,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.2" date="2026-12-17">
+      <description>
+        <p>The command is now clocheos-sticky-notes. Notes, settings, a start-at-login
+        entry and the global shortcuts move over by themselves the first time it runs.</p>
+      </description>
+    </release>
     <release version="1.0.1" date="2026-11-17">
       <description>
         <p>The app ID is now io.github.phlthydelphya.StickyNotes. A start-at-login entry
