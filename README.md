@@ -4,13 +4,13 @@ Sticky notes for GNOME, modeled on the Sticky Notes in Microsoft OneNote / Windo
 It is being made for ClocheOS, still in development and not
 released; until then it runs on any GNOME session.
 Python + PyGObject, GTK 4 + libadwaita. App ID: `io.github.phlthydelphya.StickyNotes`
-(`org.duskos.StickyNotes` before 1.0.1; a start-at-login entry under the old ID moves
+(it had another ID before 1.0.1; a start-at-login entry under the old ID moves
 over by itself, and notes and settings never depended on the ID).
 
 ## Install
 
-- Debian/Ubuntu package `dusk-sticky-notes`, from the Dusk apt repository
-  (https://phlthydelphya.github.io/dusk-apt/), or built here with `dpkg-buildpackage -b`.
+- Debian/Ubuntu package `dusk-sticky-notes`, from the ClocheOS apt repository
+  (https://clocheos.github.io/apt/), or built here with `dpkg-buildpackage -b`.
   It includes the Activities search provider; no extra root step.
 - Flatpak: `build-aux/flatpak/io.github.phlthydelphya.StickyNotes.yml` (build command at the
   top of the file). It bundles tesseract for the text in images. In the sandbox the global
