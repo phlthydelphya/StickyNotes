@@ -13,6 +13,7 @@ from enum import Enum
 
 from gi.repository import GLib
 
+from .names import NAME, app_dir
 from .palette import COLORS, DEFAULT_COLOR
 
 SAVE_DELAY_MS = 400
@@ -66,7 +67,7 @@ def validate(data):
 
 
 def default_root():
-    return Path(GLib.get_user_data_dir()) / "dusk-sticky-notes"
+    return app_dir(GLib.get_user_data_dir())
 
 
 class Note:
@@ -214,7 +215,7 @@ class NoteStore:
             self.save_now()
             return True
         except OSError as err:
-            print(f"dusk-sticky-notes: could not save notes: {err}", file=sys.stderr)
+            print(f"{NAME}: could not save notes: {err}", file=sys.stderr)
             self._save_state(True, str(err))
             if not self.read_only and not self._save_source:
                 self._save_source = GLib.timeout_add_seconds(5, self._on_save_timeout)

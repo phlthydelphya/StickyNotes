@@ -1,4 +1,4 @@
-Source: dusk-sticky-notes
+Source: clocheos-sticky-notes
 Section: utils
 Priority: optional
 Maintainer: phlthydelphya <phlthydelphya@users.noreply.github.com>
@@ -18,7 +18,7 @@ Standards-Version: 4.7.0
 Homepage: https://github.com/phlthydelphya/StickyNotes
 Rules-Requires-Root: no
 
-Package: dusk-sticky-notes
+Package: clocheos-sticky-notes
 Architecture: all
 Depends: ${misc:Depends},
          ${python3:Depends},
@@ -30,6 +30,8 @@ Depends: ${misc:Depends},
 Recommends: tesseract-ocr,
             xdg-desktop-portal,
 Suggests: gnome-shell-extension-appindicator,
+Breaks: dusk-sticky-notes (<< 1.0.2~),
+Replaces: dusk-sticky-notes (<< 1.0.2~),
 Description: colored sticky notes for GNOME
  Sticky Gnotes keeps quick colored notes in a searchable list. Any note
  can pop out into its own small window on the desktop.
@@ -39,3 +41,14 @@ Description: colored sticky notes for GNOME
  with a notification. Screenshots go into a note through the desktop
  portal, and with tesseract-ocr installed the text in images is
  searchable. Notes also show up in the GNOME Activities search.
+
+Package: dusk-sticky-notes
+Architecture: all
+Section: oldlibs
+Depends: ${misc:Depends},
+         clocheos-sticky-notes (= ${source:Version}),
+Description: transitional package for clocheos-sticky-notes
+ Sticky Gnotes is now packaged as clocheos-sticky-notes. This package
+ moves installed systems over and can be removed afterwards. Until then
+ it keeps the old dusk-sticky-notes command, so a login entry or shortcut
+ made by an earlier release still starts the app, which then updates them.

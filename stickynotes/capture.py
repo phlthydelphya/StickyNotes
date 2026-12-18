@@ -11,6 +11,8 @@ import sys
 
 from gi.repository import Gio, GLib
 
+from .names import NAME
+
 PORTAL = "org.freedesktop.portal.Desktop"
 PORTAL_PATH = "/org/freedesktop/portal/desktop"
 SCREENSHOT = "org.freedesktop.portal.Screenshot"
@@ -52,7 +54,7 @@ class ScreenshotRequest:
         except GLib.Error:
             self._finish(FAILED, None)
             return
-        token = f"dusk_sticky_{os.getpid()}_{next(_counter)}"
+        token = f"sticky_{os.getpid()}_{next(_counter)}"
         # Subscribe before calling, so a fast reply cannot be missed.
         self._subscribe(request_path(self.conn.get_unique_name(), token))
         options = {"handle_token": GLib.Variant("s", token),
@@ -76,7 +78,7 @@ class ScreenshotRequest:
         try:
             handle = conn.call_finish(result).unpack()[0]
         except GLib.Error as err:
-            print(f"dusk-sticky-notes: screenshot portal unavailable: {err.message}", file=sys.stderr)
+            print(f"{NAME}: screenshot portal unavailable: {err.message}", file=sys.stderr)
             self._finish(FAILED, None)
             return
         if handle != self._path and not self._done:

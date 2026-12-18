@@ -9,7 +9,7 @@ over by itself, and notes and settings never depended on the ID).
 
 ## Install
 
-- Debian/Ubuntu package `dusk-sticky-notes`, from the ClocheOS apt repository
+- Debian/Ubuntu package `clocheos-sticky-notes`, from the ClocheOS apt repository
   (https://clocheos.github.io/apt/), or built here with `dpkg-buildpackage -b`.
   It includes the Activities search provider; no extra root step.
 - Flatpak: `build-aux/flatpak/io.github.phlthydelphya.StickyNotes.yml` (build command at the
@@ -21,8 +21,8 @@ over by itself, and notes and settings never depended on the ID).
 
 ## Run
 
-    ./dusk-sticky-notes             # notes list + reopen popped-out notes
-    ./dusk-sticky-notes --new-note  # straight to a new note
+    ./clocheos-sticky-notes             # notes list + reopen popped-out notes
+    ./clocheos-sticky-notes --new-note  # straight to a new note
     ./install.sh                    # install to ~/.local (./install.sh --uninstall to remove)
     ./install.sh --autostart        # also reopen popped-out notes at login (runs --restore)
     ./install.sh --no-shortcut      # skip the global shortcuts on a fresh install
@@ -71,7 +71,7 @@ over by itself, and notes and settings never depended on the ID).
   Left click toggles the notes list, middle click makes a new note.
 - Preferences (Ctrl+,): style (follow system, light or dark), keep running in the tray when closed (on by default; ignored when the
   session has no tray, so the app never runs invisibly), start at login, and the global
-  shortcuts (GNOME custom shortcuts): Ctrl+Alt+N runs `dusk-sticky-notes --new-note`, and
+  shortcuts (GNOME custom shortcuts): Ctrl+Alt+N runs `clocheos-sticky-notes --new-note`, and
   Ctrl+Alt+Shift+N runs `--new-from-selection`, a new note holding the text selected in any
   app. Firefox and Chromium also give the page address, added as "From <address>".
 
@@ -141,13 +141,17 @@ accent colors). Details:
 
 ## Data
 
-Preferences: `$XDG_CONFIG_HOME/dusk-sticky-notes/settings.json` (`close_to_tray`, and
+Preferences: `$XDG_CONFIG_HOME/clocheos-sticky-notes/settings.json` (`close_to_tray`, and
 `style`: `"system"`, `"light"` or `"dark"`; an unknown value falls back to `"system"`).
 
 
-`$XDG_DATA_HOME/dusk-sticky-notes/notes.json` plus `images/`. Writes are atomic.
+`$XDG_DATA_HOME/clocheos-sticky-notes/notes.json` plus `images/`. Writes are atomic.
 Pins and reminders are optional keys in the same version-1 format. Text read from
-images is a cache in `$XDG_CACHE_HOME/dusk-sticky-notes/image-text.json`.
+images is a cache in `$XDG_CACHE_HOME/clocheos-sticky-notes/image-text.json`.
+The command and these directories had another name before 1.0.2. The app moves the
+old directories, a start-at-login entry and the global shortcuts over the first time it
+runs, and `./install.sh` removes an install made under the old name. The Debian package
+keeps the old command as a transitional package for one release.
 Invalid version-1 data is preserved as `notes.json.corrupt-<time>`; its images
 are left untouched. Newer formats open a warning and exit without modifying notes.
 

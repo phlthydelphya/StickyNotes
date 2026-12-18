@@ -15,18 +15,22 @@ from pathlib import Path
 
 from gi.repository import Gio, GLib
 
+from .names import NAME, OLD_NAME
+
 APP_ID = "io.github.phlthydelphya.StickyNotes"
 # Releases before 1.0.1 used this ID; their autostart entry carries its name.
 OLD_APP_ID = "org.duskos.StickyNotes"
-LAUNCHER = "dusk-sticky-notes"
+LAUNCHER = NAME
 SHORTCUT = "<Control><Alt>n"
 SHORTCUT_LABEL = "Ctrl+Alt+N"
 SELECTION_SHORTCUT_LABEL = "Ctrl+Alt+Shift+N"
 MEDIA_KEYS = "org.gnome.settings-daemon.plugins.media-keys"
 CUSTOM_KEY = "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding"
 _KEYS = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/"
-SHORTCUT_PATH = _KEYS + "dusk-sticky-notes/"
-SELECTION_PATH = _KEYS + "dusk-sticky-notes-selection/"
+SHORTCUT_PATH = _KEYS + f"{NAME}/"
+SELECTION_PATH = _KEYS + f"{NAME}-selection/"
+# Where releases before 1.0.2 kept the same two shortcuts.
+OLD_SHORTCUT_PATHS = (_KEYS + f"{OLD_NAME}/", _KEYS + f"{OLD_NAME}-selection/")
 # path -> (name, launcher option, binding); the preferences switch sets both.
 SHORTCUTS = {
     SHORTCUT_PATH: ("New sticky note", "--new-note", SHORTCUT),
@@ -82,13 +86,34 @@ def _old_autostart_file():
     return autostart_file().with_name(f"{OLD_APP_ID}.desktop")
 
 
+def _runs_old_launcher(path):
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError):
+        return False
+    return any(line.startswith("Exec=") and OLD_NAME in line for line in lines)
+
+
 def autostart_enabled():
     old = _old_autostart_file()
     if old.is_file():
         # An entry from before the ID change: replace it with one under the new name.
         old.unlink()
         set_autostart(True)
+    elif _runs_old_launcher(autostart_file()):
+        # An entry from before the command was renamed: point it at this one.
+        set_autostart(True)
     return autostart_file().is_file()
+
+
+def move_from_old_name():
+    """Point a login entry or shortcuts that an earlier release left under its
+    old names at this release. Does nothing when there are none."""
+    try:
+        autostart_enabled()
+        shortcut_enabled()
+    except (OSError, GLib.Error) as err:
+        print(f"{NAME}: could not update the login entry or shortcuts: {err}", file=sys.stderr)
 
 
 def set_autostart(enabled, launcher=None):
@@ -125,7 +150,7 @@ def request_background(autostart, conn=None):
     """Ask the Background portal to add or remove the login entry. When the
     portal or the user refuses, the sandbox's record is removed too."""
     def refused(message):
-        print(f"dusk-sticky-notes: start at login not changed: {message}", file=sys.stderr)
+        print(f"{NAME}: start at login not changed: {message}", file=sys.stderr)
         if autostart:
             autostart_file().unlink(missing_ok=True)
 
@@ -174,7 +199,12 @@ def shortcut_supported():
 def shortcut_enabled():
     if not shortcut_supported():
         return False
-    return SHORTCUT_PATH in Gio.Settings.new(MEDIA_KEYS).get_strv("custom-keybindings")
+    paths = Gio.Settings.new(MEDIA_KEYS).get_strv("custom-keybindings")
+    if any(path in paths for path in OLD_SHORTCUT_PATHS):
+        # Shortcuts an earlier release made: move them to this release's paths.
+        set_shortcut(True)
+        return True
+    return SHORTCUT_PATH in paths
 
 
 def set_shortcut(enabled, launcher=None):
@@ -194,6 +224,12 @@ def set_shortcut(enabled, launcher=None):
         else:
             if path in paths:
                 paths.remove(path)
+            for key in ("name", "command", "binding"):
+                custom.reset(key)
+    for path in OLD_SHORTCUT_PATHS:
+        if path in paths:
+            paths.remove(path)
+            custom = Gio.Settings.new_with_path(CUSTOM_KEY, path)
             for key in ("name", "command", "binding"):
                 custom.reset(key)
     if paths != list(media.get_strv("custom-keybindings")):

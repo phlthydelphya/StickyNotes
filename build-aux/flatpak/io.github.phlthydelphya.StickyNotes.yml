@@ -8,7 +8,7 @@ id: io.github.phlthydelphya.StickyNotes
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
-command: dusk-sticky-notes
+command: clocheos-sticky-notes
 finish-args:
   - --share=ipc
   - --socket=fallback-x11
@@ -78,17 +78,19 @@ modules:
   - name: stickynotes
     buildsystem: simple
     build-commands:
-      - install -d /app/share/dusk-sticky-notes /app/bin
-      - cp -r stickynotes /app/share/dusk-sticky-notes/
-      - install -m755 dusk-sticky-notes /app/share/dusk-sticky-notes/
-      - ln -s ../share/dusk-sticky-notes/dusk-sticky-notes /app/bin/dusk-sticky-notes
-      - python3 -m compileall -q /app/share/dusk-sticky-notes/stickynotes
+      - install -d /app/share/clocheos-sticky-notes /app/bin
+      - cp -r stickynotes /app/share/clocheos-sticky-notes/
+      - install -m755 clocheos-sticky-notes /app/share/clocheos-sticky-notes/
+      - ln -s ../share/clocheos-sticky-notes/clocheos-sticky-notes /app/bin/clocheos-sticky-notes
+      # The command before 1.0.2, for a login entry made then; remove after one release.
+      - ln -s clocheos-sticky-notes /app/bin/dusk-sticky-notes
+      - python3 -m compileall -q /app/share/clocheos-sticky-notes/stickynotes
       - install -Dm644 data/${FLATPAK_ID}.desktop -t /app/share/applications
       - install -Dm644 data/${FLATPAK_ID}.metainfo.xml -t /app/share/metainfo
       - install -Dm644 data/${FLATPAK_ID}.svg -t /app/share/icons/hicolor/scalable/apps
       - install -Dm644 data/${FLATPAK_ID}-symbolic.svg -t /app/share/icons/hicolor/symbolic/apps
       - install -Dm644 data/${FLATPAK_ID}.search-provider.ini -t /app/share/gnome-shell/search-providers
-      - printf '[D-BUS Service]\nName=%s\nExec=/app/bin/dusk-sticky-notes --gapplication-service\n'
+      - printf '[D-BUS Service]\nName=%s\nExec=/app/bin/clocheos-sticky-notes --gapplication-service\n'
         "${FLATPAK_ID}" > service && install -Dm644 service /app/share/dbus-1/services/${FLATPAK_ID}.service
     sources:
       - type: dir
